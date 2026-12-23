@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>팀플랜 와이어프레임 (V1)</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+
+<body>
+
+  <!-- ============================================================
+       와이어프레임 전용 이동 막대 (실제 서비스 화면이 아님)
+       화면은 주소의 #id로 바뀌어요. JavaScript 없이 CSS :target만 사용해요.
+       ============================================================ -->
+  <nav class="wf-nav" aria-label="와이어프레임 화면 목록">
+    <span class="wf-nav__title">팀플랜 와이어프레임</span>
+    <a href="#login">A1 로그인</a>
+    <a href="#invite">B1 초대 안내</a>
+    <a href="#teams">C1 팀 목록</a>
+    <a href="#board">D1 보드</a>
+    <a href="#detail">D5 업무 상세</a>
+    <a href="#dashboard">D2 대시보드</a>
+    <a href="#cancelled">D3 취소된 업무</a>
+    <a href="#settings">D4 팀 설정</a>
+    <a href="#dialogs">공통 창</a>
+    <a href="#states">빈 상태·예외</a>
+  </nav>
+
+  <div class="wf-screens">
+
+    <!-- =========================================================
+         A1 로그인 (초대 링크로 들어온 경우)
+         ========================================================= -->
+    <section class="screen" id="login" aria-label="A1 로그인">
+      <p class="screen__label">A1 로그인 · 초대 링크로 들어온 경우</p>
+      <div class="auth-layout">
+        <p class="auth-layout__brand">팀플랜</p>
+        <div class="auth-card">
+          <p class="invite-band"><strong>캡스톤 디자인 3조</strong> 팀 초대를 받았어요. 로그인하면 바로 합류해요</p>
+          <h1 class="auth-card__title">로그인</h1>
+          <form class="form" action="#board">
+            <div class="field">
+              <label class="field__label" for="login-email">이메일</label>
+              <input class="input" id="login-email" type="email" value="jiwoo@example.com">
+            </div>
+            <div class="field">
+              <label class="field__label" for="login-pw">비밀번호</label>
+              <input class="input" id="login-pw" type="password" value="password1">
+            </div>
+            <p class="form__error">이메일 또는 비밀번호가 맞지 않아요</p>
+            <a class="btn btn--primary btn--block" href="#board">로그인</a>
+          </form>
+          <div class="auth-card__links">
+            <a class="btn btn--text" href="#login">가입하기</a>
+            <a class="btn btn--text" href="#login">비밀번호 찾기</a>
+          </div>
+        </div>
+        <p class="auth-layout__contact">문의: 운영자 메일 주소 (배포 전 확정)</p>
+      </div>
+      <p class="wf-note">오류 문구는 실패했을 때만 보여요. 5회 연속 실패하면 "로그인을 여러 번 실패했어요. 10분 뒤에 다시 시도해 주세요"로 바뀌어요.</p>
+    </section>
+
+    <!-- =========================================================
+         B1 초대 안내 (비회원)
+         ========================================================= -->
+    <section class="screen" id="invite" aria-label="B1 초대 안내">
+      <p class="screen__label">B1 초대 안내 · 비회원</p>
+      <div class="auth-layout">
+        <p class="auth-layout__brand">팀플랜</p>
+        <div class="auth-card auth-card--center">
+          <p class="auth-card__eyebrow">팀 초대</p>
+          <h1 class="auth-card__title"><strong>캡스톤 디자인 3조</strong> 팀에 초대받았어요</h1>
+          <div class="stack">
+            <a class="btn btn--primary btn--block" href="#board">가입하고 합류하기</a>
+            <a class="btn btn--secondary btn--block" href="#login">로그인하고 합류하기</a>
+          </div>
+        </div>
+      </div>
+      <p class="wf-note">팀 이름 말고는 아무 정보도 보여주지 않아요. 이미 로그인한 사람은 이 화면 없이 바로 보드로 가요.</p>
+    </section>
+
+    <!-- =========================================================
+         C1 팀 목록
+         ========================================================= -->
+    <section class="screen" id="teams" aria-label="C1 팀 목록">
+      <p class="screen__label">C1 팀 목록</p>
+      <header class="app-header">
+        <span class="app-header__brand">팀플랜</span>
+        <button class="account-menu" type="button"><span class="avatar">김</span> 김지우 ▾</button>
+      </header>
+      <main class="page">
+        <div class="page__head">
+          <h1 class="page__title">내 팀</h1>
+          <a class="btn btn--primary" href="#dialogs">팀 만들기</a>
+        </div>
+        <ul class="team-grid">
+          <li>
+            <a class="team-card" href="#board">
+              <span class="team-card__name">캡스톤 디자인 3조</span>
+              <span class="team-card__meta">최종 마감 12월 31일 · <strong>D-9</strong></span>
+              <span class="badge">팀장</span>
+            </a>
+          </li>
+          <li>
+            <a class="team-card" href="#board">
+              <span class="team-card__name">데이터베이스 기말 프로젝트</span>
+              <span class="team-card__meta">최종 마감 2027년 1월 12일 · <strong>D-21</strong></span>
+              <span class="badge">팀원</span>
+            </a>
+          </li>
+          <li>
+            <a class="team-card team-card--past" href="#board">
+              <span class="team-card__name">마케팅원론 조별과제</span>
+              <span class="team-card__meta">최종 마감 12월 15일 · D+7</span>
+              <span class="badge">팀원</span>
+            </a>
+          </li>
+        </ul>
+      </main>
+      <p class="wf-note">마감일이 가까운 순서이고, 마감이 지난 팀은 아래에 연하게 보여요.</p>
+    </section>
+
+    <!-- =========================================================
+         D5 업무 상세 (보드 위 측면 패널)
+         ========================================================= -->
+    <section class="screen" id="detail" aria-label="D5 업무 상세">
+      <p class="screen__label">D5 업무 상세 · 보드 위 측면 패널 (팀장으로 보는 미완료 업무)</p>
+      <div class="overlay-stage">
+        <div class="overlay-stage__behind" aria-hidden="true">
+          <div class="placeholder placeholder--header"></div>
+          <div class="placeholder-columns">
+            <div class="placeholder"></div>
+            <div class="placeholder"></div>
+            <div class="placeholder"></div>
+          </div>
+        </div>
+        <aside class="panel" aria-label="업무 상세">
+          <div class="panel__head">
+            <span class="badge">진행 중</span>
+            <a class="btn btn--icon" href="#board" aria-label="닫기">×</a>
+          </div>
+          <form class="form panel__body">
+            <div class="field">
+              <label class="field__label" for="task-title">제목 <span class="field__req">필수</span></label>
+              <input class="input" id="task-title" value="API 명세 정리">
+            </div>
+            <div class="field">
+              <label class="field__label" for="task-desc">설명</label>
+              <textarea class="input input--area" id="task-desc">회원, 팀, 업무 API 목록과 요청·응답 형식을 정리해요.
+참고: 드라이브 링크</textarea>
+              <span class="field__count">47/2000</span>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label class="field__label" for="task-assignee">담당자</label>
+                <select class="input" id="task-assignee">
+                  <option>담당자 없음</option>
+                  <option>김지우</option>
+                  <option selected>박서연</option>
+                  <option>이도윤</option>
+                  <option>최하은</option>
+                </select>
+              </div>
+              <div class="field">
+                <label class="field__label" for="task-due">마감일</label>
+                <input class="input" id="task-due" type="date" value="2026-12-23">
+              </div>
+            </div>
+            <fieldset class="field">
+              <legend class="field__label">규모</legend>
+              <div class="segmented">
+                <label><input type="radio" name="size"> 소</label>
+                <label><input type="radio" name="size"> 중</label>
+                <label><input type="radio" name="size" checked> 대</label>
+                <label><input type="radio" name="size"> 선택 안 함</label>
+              </div>
+            </fieldset>
+            <div class="field">
+              <label class="field__label" for="task-status">상태</label>
+              <select class="input" id="task-status">
+                <option>할 일</option>
+                <option selected>진행 중</option>
+                <option>완료</option>
+              </select>
+            </div>
+            <p class="panel__meta">등록자 김지우</p>
+          </form>
+          <div class="panel__foot">
+            <a class="btn btn--text btn--text-danger" href="#dialogs">삭제</a>
+            <a class="btn btn--secondary" href="#dialogs">업무 취소</a>
+            <button class="btn btn--primary" type="button" disabled>저장</button>
+          </div>
+        </aside>
+      </div>
+      <p class="wf-note">저장 버튼은 바뀐 내용이 있을 때만 눌러져요. 완료된 업무를 팀원이 열면 담당자·규모가 읽기 전용이 되고 "팀장만 바꿀 수 있어요"가 붙어요. 업무 취소 버튼은
+        등록자·담당자·팀장에게만, 삭제 버튼은 등록자·팀장에게만 보여요.</p>
+    </section>
+
+    <!-- =========================================================
+         D2 대시보드
+         ========================================================= -->
+    <section class="screen" id="dashboard" aria-label="D2 대시보드">
+      <p class="screen__label">D2 대시보드</p>
+      <header class="team-header">
+        <div class="team-header__top">
+          <a class="btn btn--text" href="#teams">← 팀 목록</a>
+          <h1 class="team-header__name">캡스톤 디자인 3조</h1>
+          <div class="team-header__actions">
+            <a class="btn btn--primary" href="#dashboard">초대 링크<span class="btn__long"> 복사</span></a>
+            <button class="account-menu" type="button"><span class="avatar">김</span> ▾</button>
+          </div>
+        </div>
+        <div class="deadline deadline--safe">
+          <span class="deadline__label">최종 마감</span>
+          <span class="deadline__date">12월 31일</span>
+          <span class="deadline__dday">D-9</span>
+          <div class="ruler" aria-label="팀을 만든 10월 6일부터 최종 마감일까지 중 오늘 위치">
+            <span class="ruler__past"></span>
+            <span class="ruler__today"><span class="ruler__today-label">오늘</span></span>
+          </div>
+        </div>
+        <nav class="tabs" aria-label="팀 공간">
+          <a class="tabs__item" href="#board">보드</a>
+          <a class="tabs__item tabs__item--active" href="#dashboard" aria-current="page">대시보드</a>
+          <a class="tabs__item" href="#cancelled">취소된 업무</a>
+          <a class="tabs__item" href="#settings">팀 설정</a>
+        </nav>
+      </header>
+
+      <main class="dashboard">
+        <section class="box dashboard__urgent" aria-labelledby="urgent-title">
+          <h2 class="box__title" id="urgent-title">오늘 챙길 업무</h2>
+
+          <h3 class="group-title group-title--late">지연 <span class="count">2</span></h3>
+          <ul class="list">
+            <li>
+              <a class="list-item" href="#detail">
+                <span class="list-item__title">역할 분담표</span>
+                <span class="list-item__assignee"><span class="avatar avatar--empty"></span>담당자 없음</span>
+                <span class="list-item__due">12월 19일</span>
+                <span class="list-item__badge"><span class="badge badge--late">지연 3일</span></span>
+              </a>
+            </li>
+            <li>
+              <a class="list-item" href="#detail">
+                <span class="list-item__title">발표 자료 목차</span>
+                <span class="list-item__assignee"><span class="avatar">김</span>김지우</span>
+                <span class="list-item__due">12월 20일</span>
+                <span class="list-item__badge"><span class="badge badge--late">지연 2일</span></span>
+              </a>
+            </li>
+          </ul>
+
+          <h3 class="group-title group-title--soon">임박 <span class="count">2</span></h3>
+          <ul class="list">
+            <li>
+              <a class="list-item" href="#detail">
+                <span class="list-item__title">API 명세 정리</span>
+                <span class="list-item__assignee"><span class="avatar">박</span>박서연</span>
+                <span class="list-item__due">12월 23일</span>
+                <span class="list-item__badge"><span class="badge badge--soon">D-1</span></span>
+              </a>
+            </li>
+            <li>
+              <a class="list-item" href="#detail">
+                <span class="list-item__title">화면 와이어프레임</span>
+                <span class="list-item__assignee"><span class="avatar">최</span>최하은</span>
+                <span class="list-item__due">12월 25일</span>
+                <span class="list-item__badge"><span class="badge badge--soon">D-3</span></span>
+              </a>
+            </li>
+          </ul>
+
+          <h3 class="group-title group-title--none">마감일 없음 <span class="count">1</span></h3>
+          <ul class="list">
+            <li>
+              <a class="list-item" href="#detail">
+                <span class="list-item__title">설문 문항 작성</span>
+                <span class="list-item__assignee"><span class="avatar avatar--empty"></span>담당자 없음</span>
+                <span class="list-item__due muted">마감일 없음</span>
+                <span class="list-item__badge"></span>
+              </a>
+            </li>
+          </ul>
+        </section>
+
+        <div class="dashboard__side">
+          <section class="box" aria-labelledby="progress-title">
+            <h2 class="box__title" id="progress-title">진행 상황 <span class="box__hint">팀 전체 기준이에요</span></h2>
+            <p class="stat-big">33%<span class="stat-big__label">완료율</span></p>
+            <div class="bar" aria-hidden="true"><span class="bar__fill"></span></div>
+            <dl class="stats">
+              <div class="stats__item">
+                <dt>할 일</dt>
+                <dd>4</dd>
+              </div>
+              <div class="stats__item">
+                <dt>진행 중</dt>
+                <dd>2</dd>
+              </div>
+              <div class="stats__item">
+                <dt>완료</dt>
+                <dd>3</dd>
+              </div>
+            </dl>
+            <p class="box__foot deadline-inline deadline--safe">최종 마감까지 <span class="deadline__dday deadline__dday--small">D-9</span></p>
+          </section>
+
+          <section class="box" aria-labelledby="members-title">
+            <h2 class="box__title" id="members-title">멤버별 현황</h2>
+            <ul class="member-stats">
+              <li><a href="#board"><span class="avatar">김</span>김지우</a><span>담당 2 · 완료 1</span></li>
+              <li><a href="#board"><span class="avatar">박</span>박서연</a><span>담당 2 · 완료 1</span></li>
+              <li><a href="#board"><span class="avatar">이</span>이도윤</a><span>담당 1 · 완료 0</span></li>
+              <li><a href="#board"><span class="avatar">최</span>최하은</a><span>담당 1 · 완료 0</span></li>
+              <li class="member-stats__none"><a href="#board"><span class="avatar avatar--empty"></span>담당자
+                  없음</a><span>2 →</span></li>
+            </ul>
+          </section>
+        </div>
+      </main>
+      <p class="wf-note">멤버별 현황은 숫자만 보여줘요(막대·비율 없음). 내보낸 멤버(정민수)가 완료한 업무는 완료율에만 들어가요. 이름이나 '담당자 없음'을 누르면 보드가 그 담당자 필터로
+        열려요.</p>
+    </section>
+
+    <!-- =========================================================
+         D3 취소된 업무
+         ========================================================= -->
+    <section class="screen" id="cancelled" aria-label="D3 취소된 업무">
+      <p class="screen__label">D3 취소된 업무</p>
+      <header class="team-header">
+        <div class="team-header__top">
+          <a class="btn btn--text" href="#teams">← 팀 목록</a>
+          <h1 class="team-header__name">캡스톤 디자인 3조</h1>
+          <div class="team-header__actions">
+            <a class="btn btn--primary" href="#cancelled">초대 링크<span class="btn__long"> 복사</span></a>
+            <button class="account-menu" type="button"><span class="avatar">김</span> ▾</button>
+          </div>
+        </div>
+        <div class="deadline deadline--safe">
+          <span class="deadline__label">최종 마감</span>
+          <span class="deadline__date">12월 31일</span>
+          <span class="deadline__dday">D-9</span>
+          <div class="ruler" aria-label="팀을 만든 10월 6일부터 최종 마감일까지 중 오늘 위치">
+            <span class="ruler__past"></span>
+            <span class="ruler__today"><span class="ruler__today-label">오늘</span></span>
+          </div>
+        </div>
+        <nav class="tabs" aria-label="팀 공간">
+          <a class="tabs__item" href="#board">보드</a>
+          <a class="tabs__item" href="#dashboard">대시보드</a>
+          <a class="tabs__item tabs__item--active" href="#cancelled" aria-current="page">취소된 업무</a>
+          <a class="tabs__item" href="#settings">팀 설정</a>
+        </nav>
+      </header>
+      <main class="page page--wide">
+        <table class="table">
+          <thead>
+            <tr>
+              <th scope="col" class="table__wide">제목</th>
+              <th scope="col">담당자</th>
+              <th scope="col">취소 사유</th>
+              <th scope="col">취소 전 상태</th>
+              <th scope="col">취소한 사람</th>
+              <th scope="col">취소한 날짜</th>
+              <th scope="col"><span class="sr-only">작업</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="table__title"><a href="#detail">로고 디자인</a></td>
+              <td class="table__assignee" data-label="담당자" data-short="담당">최하은</td>
+              <td class="table__reason" data-label="취소 사유">외부 템플릿을 쓰기로 했어요</td>
+              <td class="table__status" data-label="취소 전 상태"><span class="badge">할 일</span></td>
+              <td class="table__by" data-label="취소한 사람" data-short="취소">최하은</td>
+              <td class="table__date" data-label="취소한 날짜">12월 18일</td>
+              <td class="table__actions"><a class="btn btn--secondary btn--small" href="#board">되돌리기</a><a
+                  class="btn btn--text btn--text-danger btn--small" href="#dialogs">삭제</a></td>
+            </tr>
+            <tr>
+              <td class="table__title"><a href="#detail">경쟁 서비스 조사</a></td>
+              <td class="table__assignee" data-label="담당자" data-short="담당">박서연</td>
+              <td class="table__reason muted" data-label="취소 사유">사유 없음</td>
+              <td class="table__status" data-label="취소 전 상태"><span class="badge">진행 중</span></td>
+              <td class="table__by" data-label="취소한 사람" data-short="취소">김지우</td>
+              <td class="table__date" data-label="취소한 날짜">12월 16일</td>
+              <td class="table__actions"><a class="btn btn--secondary btn--small" href="#board">되돌리기</a><a
+                  class="btn btn--text btn--text-danger btn--small" href="#dialogs">삭제</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </main>
+      <p class="wf-note">최근에 취소한 순서예요. 되돌리기는 등록자·담당자·팀장에게만, 삭제는 등록자·팀장에게만 보여요. 항목은 고칠 수 없어요.</p>
+    </section>
+
+    <!-- =========================================================
+         D4 팀 설정 (팀장 화면)
+         ========================================================= -->
+    <section class="screen" id="settings" aria-label="D4 팀 설정">
+      <p class="screen__label">D4 팀 설정 · 팀장으로 보는 화면</p>
+      <header class="team-header">
+        <div class="team-header__top">
+          <a class="btn btn--text" href="#teams">← 팀 목록</a>
+          <h1 class="team-header__name">캡스톤 디자인 3조</h1>
+          <div class="team-header__actions">
+            <a class="btn btn--primary" href="#settings">초대 링크<span class="btn__long"> 복사</span></a>
+            <button class="account-menu" type="button"><span class="avatar">김</span> ▾</button>
+          </div>
+        </div>
+        <div class="deadline deadline--safe">
+          <span class="deadline__label">최종 마감</span>
+          <span class="deadline__date">12월 31일</span>
+          <span class="deadline__dday">D-9</span>
+          <div class="ruler" aria-label="팀을 만든 10월 6일부터 최종 마감일까지 중 오늘 위치">
+            <span class="ruler__past"></span>
+            <span class="ruler__today"><span class="ruler__today-label">오늘</span></span>
+          </div>
+        </div>
+        <nav class="tabs" aria-label="팀 공간">
+          <a class="tabs__item" href="#board">보드</a>
+          <a class="tabs__item" href="#dashboard">대시보드</a>
+          <a class="tabs__item" href="#cancelled">취소된 업무</a>
+          <a class="tabs__item tabs__item--active" href="#settings" aria-current="page">팀 설정</a>
+        </nav>
+      </header>
+      <main class="page settings">
+        <section class="box" aria-labelledby="team-info-title">
+          <h2 class="box__title" id="team-info-title">팀 정보</h2>
+          <form class="form">
+            <div class="field-row">
+              <div class="field">
+                <label class="field__label" for="team-name">팀 이름</label>
+                <input class="input" id="team-name" value="캡스톤 디자인 3조">
+              </div>
+              <div class="field">
+                <label class="field__label" for="team-due">최종 마감일</label>
+                <input class="input" id="team-due" type="date" value="2026-12-31">
+              </div>
+            </div>
+            <div class="form__actions"><button class="btn btn--secondary" type="button">저장</button></div>
+          </form>
+        </section>
+
+        <section class="box" aria-labelledby="invite-title">
+          <h2 class="box__title" id="invite-title">초대 링크</h2>
+          <div class="copy-row">
+            <input class="input" value="https://teamplan.example/invite/k7Qz2mW9xR" readonly aria-label="초대 링크">
+            <button class="btn btn--secondary" type="button">복사</button>
+          </div>
+          <a class="btn btn--text" href="#dialogs">새 링크 만들기</a>
+        </section>
+
+        <section class="box" aria-labelledby="member-title">
+          <h2 class="box__title" id="member-title">멤버 <span class="box__hint">4/10</span></h2>
+          <ul class="member-list">
+            <li><span><span class="avatar">김</span>김지우</span><span class="badge">팀장</span></li>
+            <li><span><span class="avatar">박</span>박서연</span><a class="btn btn--text btn--small"
+                href="#dialogs">내보내기</a></li>
+            <li><span><span class="avatar">이</span>이도윤</span><a class="btn btn--text btn--small"
+                href="#dialogs">내보내기</a></li>
+            <li><span><span class="avatar">최</span>최하은</span><a class="btn btn--text btn--small"
+                href="#dialogs">내보내기</a></li>
+          </ul>
+        </section>
+      </main>
+      <p class="wf-note">팀원에게는 팀 정보가 읽기 전용 글자로 보이고, 저장·새 링크 만들기·내보내기 버튼이 없어요. 팀 나가기와 팀장 위임은 V1에 없어요.</p>
+    </section>
+
+    <!-- =========================================================
+         공통 창 모음
+         ========================================================= -->
+    <section class="screen" id="dialogs" aria-label="공통 창">
+      <p class="screen__label">공통 창 모음 (실제로는 화면 위에 하나씩 떠요)</p>
+      <div class="dialog-gallery">
+
+        <div class="dialog" role="dialog" aria-labelledby="dlg-team">
+          <h2 class="dialog__title" id="dlg-team">팀 만들기</h2>
+          <div class="field">
+            <label class="field__label" for="new-team-name">팀 이름</label>
+            <input class="input" id="new-team-name" placeholder="예: 캡스톤 디자인 3조">
+          </div>
+          <div class="field">
+            <label class="field__label" for="new-team-due">최종 마감일</label>
+            <input class="input" id="new-team-due" type="date" value="2026-12-01">
+            <span class="field__warn">이미 지난 날짜예요</span>
+          </div>
+          <div class="dialog__foot"><a class="btn btn--secondary" href="#teams">닫기</a><a class="btn btn--primary"
+              href="#board">만들기</a></div>
+        </div>
+
+        <div class="dialog" role="dialog" aria-labelledby="dlg-done">
+          <h2 class="dialog__title" id="dlg-done">완료로 옮길까요?</h2>
+          <p class="dialog__text">완료하면 팀장만 되돌릴 수 있어요.</p>
+          <div class="dialog__foot"><a class="btn btn--secondary" href="#board">닫기</a><a class="btn btn--primary"
+              href="#board">완료로 옮기기</a></div>
+          <p class="wf-note wf-note--inline">팀원이 완료로 옮길 때만 떠요.</p>
+        </div>
+
+        <div class="dialog" role="dialog" aria-labelledby="dlg-cancel">
+          <h2 class="dialog__title" id="dlg-cancel">'API 명세 정리' 업무를 취소할까요?</h2>
+          <p class="dialog__text">보드에서 숨겨지고 '취소된 업무'에 남아요.</p>
+          <div class="field">
+            <label class="field__label" for="cancel-reason">취소 사유 <span class="field__opt">선택</span></label>
+            <textarea class="input input--area-sm" id="cancel-reason" placeholder="왜 취소하는지 남겨 주세요"></textarea>
+            <span class="field__count">0/200</span>
+          </div>
+          <div class="dialog__foot"><a class="btn btn--secondary" href="#detail">닫기</a><a class="btn btn--primary"
+              href="#board">업무 취소</a></div>
+        </div>
+
+        <div class="dialog" role="dialog" aria-labelledby="dlg-delete">
+          <h2 class="dialog__title" id="dlg-delete">'로고 디자인' 업무를 삭제할까요?</h2>
+          <p class="dialog__text">삭제하면 기록이 남지 않고 다시 살릴 수 없어요.</p>
+          <div class="dialog__foot"><a class="btn btn--secondary" href="#cancelled">닫기</a><a class="btn btn--danger"
+              href="#cancelled">삭제</a></div>
+        </div>
+
+        <div class="dialog" role="dialog" aria-labelledby="dlg-remove">
+          <h2 class="dialog__title" id="dlg-remove">박서연 님을 팀에서 내보낼까요?</h2>
+          <p class="dialog__text">맡고 있던 미완료 업무는 '담당자 없음'이 돼요. 완료한 업무에는 이름이 남아요.</p>
+          <label class="checkbox"><input type="checkbox" checked> 초대 링크도 새로 만들기</label>
+          <p class="field__hint">끄면 내보낸 사람이 기존 링크로 다시 들어올 수 있어요.</p>
+          <div class="dialog__foot"><a class="btn btn--secondary" href="#settings">닫기</a><a class="btn btn--danger"
+              href="#settings">내보내기</a></div>
+        </div>
+
+        <div class="dialog" role="dialog" aria-labelledby="dlg-reissue">
+          <h2 class="dialog__title" id="dlg-reissue">새 초대 링크를 만들까요?</h2>
+          <p class="dialog__text">이전 링크로는 더 이상 합류할 수 없어요. 이미 합류한 멤버는 그대로예요.</p>
+          <div class="dialog__foot"><a class="btn btn--secondary" href="#settings">닫기</a><a class="btn btn--primary"
+              href="#settings">새 링크 만들기</a></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- =========================================================
+         빈 상태와 예외
+         ========================================================= -->
+    <section class="screen" id="states" aria-label="빈 상태와 예외">
+      <p class="screen__label">빈 상태와 예외 (각 화면의 일부만 잘라서 보여줘요)</p>
+      <div class="state-gallery">
+
+        <div class="state-frame state-frame--wide">
+          <p class="state-frame__label">D0 헤더 · 팀 마감일 색 단계 (D-8 이상 / D-7~D-1 / 당일·지남)</p>
+          <div class="deadline-samples">
+            <div class="deadline deadline--safe"><span class="deadline__label">최종 마감</span><span class="deadline__date">1월 3일</span><span class="deadline__dday">D-12</span></div>
+            <div class="deadline deadline--near"><span class="deadline__label">최종 마감</span><span class="deadline__date">12월 27일</span><span class="deadline__dday">D-5</span></div>
+            <div class="deadline deadline--over"><span class="deadline__label">최종 마감</span><span class="deadline__date">12월 19일</span><span class="deadline__dday">D+3</span></div>
+          </div>
+        </div>
+
+        <div class="state-frame">
+          <p class="state-frame__label">C1 · 참여 중인 팀 없음</p>
+          <div class="empty">
+            <p class="empty__title">아직 참여 중인 팀이 없어요</p>
+            <p class="empty__text">팀을 만들거나, 받은 초대 링크를 열어 주세요</p>
+            <a class="btn btn--primary" href="#dialogs">팀 만들기</a>
+          </div>
+        </div>
+
+        <div class="state-frame">
+          <p class="state-frame__label">D2 · 업무가 없거나 모두 취소됨</p>
+          <div class="empty">
+            <p class="empty__title">아직 업무가 없어요</p>
+            <a class="btn btn--primary" href="#board">업무 등록</a>
+          </div>
+        </div>
+
+        <div class="state-frame">
+          <p class="state-frame__label">D1 · 필터 결과 없음 (한 칸)</p>
+          <div class="empty empty--small">
+            <p class="empty__text">조건에 맞는 업무가 없어요</p>
+            <a class="btn btn--text" href="#board">전체 보기</a>
+          </div>
+        </div>
+
+        <div class="state-frame">
+          <p class="state-frame__label">B1 · 재발급 전 링크</p>
+          <div class="empty">
+            <p class="empty__title">링크가 바뀌었어요. 팀에 새 링크를 요청해 주세요</p>
+            <a class="btn btn--secondary" href="#teams">팀 목록으로</a>
+          </div>
+        </div>
+
+        <div class="state-frame">
+          <p class="state-frame__label">Z1 · 없는 데이터, 다른 팀, 내보내진 팀</p>
+          <div class="empty">
+            <p class="empty__title">찾을 수 없어요</p>
+            <p class="empty__text">주소가 잘못됐거나 볼 수 없는 페이지예요</p>
+            <a class="btn btn--secondary" href="#teams">팀 목록으로</a>
+          </div>
+        </div>
+
+        <div class="state-frame">
+          <p class="state-frame__label">D5 · 동시 편집 충돌</p>
+          <div class="alert">
+            <p class="alert__title">다른 팀원이 먼저 수정했어요</p>
+            <p class="alert__text">최신 내용으로 바꿨어요. 내가 입력한 값은 항목 옆에 남겨 뒀어요.</p>
+          </div>
+          <div class="field">
+            <label class="field__label" for="conflict-title">제목</label>
+            <input class="input" id="conflict-title" value="API 명세 정리 (v2)">
+            <span class="field__hint">내가 입력한 값: API 명세 초안 정리 <a class="btn btn--text btn--small" href="#states">다시
+                넣기</a></span>
+          </div>
+        </div>
+
+        <div class="state-frame">
+          <p class="state-frame__label">입력 오류 (항목 아래)</p>
+          <div class="field">
+            <label class="field__label" for="err-title">할 일 제목</label>
+            <input class="input input--error" id="err-title" value="">
+            <span class="field__error">제목을 입력해 주세요</span>
+          </div>
+        </div>
+
+        <div class="state-frame">
+          <p class="state-frame__label">권한 없는 작업 (잠깐 안내)</p>
+          <div class="toast">이 작업은 팀장만 할 수 있어요</div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- =========================================================
+         D1 보드 (기본 화면: 주소에 #이 없으면 이 화면이 보여요)
+         CSS의 형제 선택자로 기본 화면을 정하기 때문에 맨 마지막에 둬요.
+         ========================================================= -->
+    <section class="screen screen--default" id="board" aria-label="D1 보드">
+      <p class="screen__label">D1 보드 · 팀장 김지우로 보는 화면</p>
+      <header class="team-header">
+        <div class="team-header__top">
+          <a class="btn btn--text" href="#teams">← 팀 목록</a>
+          <h1 class="team-header__name">캡스톤 디자인 3조</h1>
+          <div class="team-header__actions">
+            <a class="btn btn--primary" href="#board">초대 링크<span class="btn__long"> 복사</span></a>
+            <button class="account-menu" type="button"><span class="avatar">김</span> ▾</button>
+          </div>
+        </div>
+        <div class="deadline deadline--safe">
+          <span class="deadline__label">최종 마감</span>
+          <span class="deadline__date">12월 31일</span>
+          <span class="deadline__dday">D-9</span>
+          <div class="ruler" aria-label="팀을 만든 10월 6일부터 최종 마감일까지 중 오늘 위치">
+            <span class="ruler__past"></span>
+            <span class="ruler__today"><span class="ruler__today-label">오늘</span></span>
+          </div>
+        </div>
+        <nav class="tabs" aria-label="팀 공간">
+          <a class="tabs__item tabs__item--active" href="#board" aria-current="page">보드</a>
+          <a class="tabs__item" href="#dashboard">대시보드</a>
+          <a class="tabs__item" href="#cancelled">취소된 업무</a>
+          <a class="tabs__item" href="#settings">팀 설정</a>
+        </nav>
+      </header>
+
+      <main class="board-page">
+        <p class="filter__label" id="filter-label">담당자</p>
+        <div class="filter" role="group" aria-labelledby="filter-label">
+          <button class="chip chip--active" type="button" aria-pressed="true">전체</button>
+          <button class="chip" type="button" aria-pressed="false">나</button>
+          <button class="chip" type="button" aria-pressed="false">김지우</button>
+          <button class="chip" type="button" aria-pressed="false">박서연</button>
+          <button class="chip" type="button" aria-pressed="false">이도윤</button>
+          <button class="chip" type="button" aria-pressed="false">최하은</button>
+          <button class="chip" type="button" aria-pressed="false">담당자 없음</button>
+        </div>
+
+        <div class="board">
+          <!-- 할 일 -->
+          <section class="column" aria-labelledby="col-todo">
+            <h2 class="column__head" id="col-todo">할 일 <span class="count">4</span></h2>
+            <form class="quick-add">
+              <label class="sr-only" for="quick-add">할 일 제목</label>
+              <input class="input quick-add__input" id="quick-add" placeholder="+ 할 일 제목 입력 후 Enter">
+              <a class="btn btn--text btn--small" href="#detail">자세히 입력</a>
+            </form>
+            <ul class="cards">
+              <li class="card">
+                <div class="card__row">
+                  <a class="card__title" href="#detail">역할 분담표</a>
+                  <span class="badge badge--late">지연 3일</span>
+                  <button class="card__menu" type="button" aria-label="상태 바꾸기">⋯</button>
+                </div>
+                <p class="card__meta"><span class="avatar avatar--empty"></span>담당자 없음 · 12월 19일 · <span class="size"
+                    aria-label="규모 소">●○○</span></p>
+              </li>
+              <li class="card">
+                <div class="card__row">
+                  <a class="card__title" href="#detail">발표 자료 목차</a>
+                  <span class="badge badge--late">지연 2일</span>
+                  <button class="card__menu" type="button" aria-label="상태 바꾸기">⋯</button>
+                </div>
+                <p class="card__meta"><span class="avatar">김</span>김지우 · 12월 20일 · <span class="size"
+                    aria-label="규모 중">●●○</span></p>
+              </li>
+              <li class="card">
+                <div class="card__row">
+                  <a class="card__title" href="#detail">참고 문헌 정리</a>
+                  <button class="card__menu" type="button" aria-label="상태 바꾸기">⋯</button>
+                </div>
+                <p class="card__meta"><span class="avatar">이</span>이도윤 · 12월 28일 · <span class="size"
+                    aria-label="규모 소">●○○</span></p>
+              </li>
+              <li class="card">
+                <div class="card__row">
+                  <a class="card__title" href="#detail">설문 문항 작성</a>
+                  <button class="card__menu" type="button" aria-label="상태 바꾸기">⋯</button>
+                </div>
+                <p class="card__meta"><span class="avatar avatar--empty"></span>담당자 없음 · <span class="muted">마감일
+                    없음</span> · <span class="size size--default" aria-label="규모 중, 기본값">◌◌◌ 중(기본값)</span></p>
+                <!-- 상태 메뉴를 연 모습 (예시) -->
+                <ul class="menu" aria-label="상태 메뉴 예시">
+                  <li><button type="button">진행 중으로 옮기기</button></li>
+                  <li><button type="button">완료로 옮기기</button></li>
+                </ul>
+              </li>
+            </ul>
+          </section>
+
+          <!-- 진행 중 -->
+          <section class="column" aria-labelledby="col-doing">
+            <h2 class="column__head" id="col-doing">진행 중 <span class="count">2</span></h2>
+            <ul class="cards">
+              <li class="card">
+                <div class="card__row">
+                  <a class="card__title" href="#detail">API 명세 정리</a>
+                  <span class="badge badge--soon">D-1</span>
+                  <button class="card__menu" type="button" aria-label="상태 바꾸기">⋯</button>
+                </div>
+                <p class="card__meta"><span class="avatar">박</span>박서연 · 12월 23일 · <span class="size"
+                    aria-label="규모 대">●●●</span></p>
+              </li>
+              <li class="card">
+                <div class="card__row">
+                  <a class="card__title" href="#detail">화면 와이어프레임</a>
+                  <span class="badge badge--soon">D-3</span>
+                  <button class="card__menu" type="button" aria-label="상태 바꾸기">⋯</button>
+                </div>
+                <p class="card__meta"><span class="avatar">최</span>최하은 · 12월 25일 · <span class="size"
+                    aria-label="규모 중">●●○</span></p>
+              </li>
+            </ul>
+          </section>
+
+          <!-- 완료 -->
+          <section class="column column--done" aria-labelledby="col-done">
+            <h2 class="column__head" id="col-done">완료 <span class="count">3</span></h2>
+            <ul class="cards">
+              <li class="card card--done">
+                <div class="card__row">
+                  <a class="card__title" href="#detail">주제 선정</a>
+                  <button class="card__menu" type="button" aria-label="완료 해제 (팀장만)">⋯</button>
+                </div>
+                <p class="card__meta"><span class="avatar">김</span>김지우 · 12월 10일 · <span class="size"
+                    aria-label="규모 소">●○○</span></p>
+              </li>
+              <li class="card card--done">
+                <div class="card__row">
+                  <a class="card__title" href="#detail">팀 규칙 정하기</a>
+                  <button class="card__menu" type="button" aria-label="완료 해제 (팀장만)">⋯</button>
+                </div>
+                <p class="card__meta"><span class="avatar">박</span>박서연 · 12월 12일 · <span class="size"
+                    aria-label="규모 소">●○○</span></p>
+              </li>
+              <li class="card card--done">
+                <div class="card__row">
+                  <a class="card__title" href="#detail">요구사항 인터뷰</a>
+                  <button class="card__menu" type="button" aria-label="완료 해제 (팀장만)">⋯</button>
+                </div>
+                <p class="card__meta"><span class="avatar">정</span>정민수 (나간 멤버) · 12월 15일 · <span class="size"
+                    aria-label="규모 중">●●○</span></p>
+              </li>
+            </ul>
+          </section>
+        </div>
+
+        <p class="board-page__more"><a class="btn btn--text" href="#cancelled">취소된 업무 보기 →</a></p>
+      </main>
+      <p class="wf-note">업무 등록 칸은 '할 일' 칸에만 있어요. 지연·임박 배지는 미완료 카드에만 붙어요. 완료 카드의 ⋯ 메뉴(완료 해제)는 팀장에게만 보여요. 팀원이 '완료로 옮기기'를
+        고르면 확인 창이 떠요. '설문 문항 작성' 카드에 열어 둔 메뉴는 예시이고, 지금 화면은 팀장이라 확인 창 없이 바로 옮겨져요.</p>
+    </section>
+
+  </div>
+</body>
+
+</html>

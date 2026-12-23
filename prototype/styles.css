@@ -1,0 +1,603 @@
+/* ==========================================================================
+   팀플랜 화면 스타일 (docs/ui-spec.md 1.7 시각 스타일 적용)
+   - 콘셉트 "마감까지의 작업 노트": 미색 바탕, 잉크색 글자, 강조색(짙은 초록) 하나.
+   - 지연은 벽돌색, 임박은 호박색이고 언제나 글자와 함께 보여줘요.
+   - 그림자 대신 얇은 테두리로 영역을 나눠요.
+   - 색·글자 값은 모두 1장의 변수에 있어요.
+   - 2장: 와이어프레임 전용(이동 막대, 화면 이름표, 메모)
+   - 3장부터: 실제 화면 구성 요소
+   ========================================================================== */
+
+/* 1. 디자인 변수 ---------------------------------------------------------- */
+:root {
+  /* 색 (ui-spec 1.7 색 표) */
+  --color-bg: #faf8f3;            /* 바탕: 따뜻한 미색 */
+  --color-surface: #ffffff;       /* 면: 카드, 패널, 창 */
+  --color-fill: #f1ede5;          /* 중립 배지, 칩, 자리 표시 */
+  --color-fill-strong: #e2ddd3;   /* 이름 첫 글자 동그라미, 진한 자리 표시 */
+  --color-border: #e6e1d8;        /* 테두리, 구분선 */
+  --color-border-strong: #c9c2b6; /* 마우스를 올린 카드 테두리 */
+  --color-text: #1f2328;          /* 글자: 잉크색 */
+  --color-muted: #6b6660;         /* 보조 글자 */
+  --color-primary: #1e6b52;       /* 강조: 짙은 초록 */
+  --color-primary-soft: #e4f0ea;  /* 강조 연한 면 */
+  --color-on-primary: #ffffff;
+  --color-late: #b3412e;          /* 지연: 벽돌색 */
+  --color-late-soft: #f7e4df;
+  --color-soon: #a86a00;          /* 임박: 호박색 */
+  --color-soon-soft: #fbf0d9;
+  --color-danger: var(--color-late); /* 되돌릴 수 없는 작업 버튼 */
+  --color-done: #8a857d;          /* 완료 카드 글자 */
+  --color-note: #fffdf8;          /* 와이어프레임 메모 바탕 */
+
+  /* 팀 마감일 색 단계 (ui-spec 1.2, UI-11) */
+  --deadline-safe: var(--color-primary);        /* D-8 이상 */
+  --deadline-safe-soft: var(--color-primary-soft);
+  --deadline-near: var(--color-soon);           /* D-7 ~ D-1 */
+  --deadline-near-soft: var(--color-soon-soft);
+  --deadline-over: var(--color-late);           /* 당일, 지남 */
+  --deadline-over-soft: var(--color-late-soft);
+
+  /* 글자 */
+  --font: "Pretendard", system-ui, -apple-system, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --text-title: 24px;
+  --text-number: 28px;
+  --text-section: 16px;
+  --text-card: 15px;
+  --text-body: 14px;
+  --text-sub: 13px;
+  --text-small: 12px;
+
+  /* 간격, 모서리 */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --radius: 6px;
+  --radius-lg: 8px;
+
+  /* 크기 */
+  --panel-width: 440px;
+  --page-width: 960px;
+  --auth-width: 400px;
+  --control-height: 36px;
+}
+
+/* 기본 ------------------------------------------------------------------- */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: var(--text-body);
+  line-height: 1.5;
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+
+h1, h2, h3, p, ul, dl, dd, fieldset { margin: 0; padding: 0; }
+ul { list-style: none; }
+fieldset { border: 0; }
+a { color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; accent-color: var(--color-primary); }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+.muted { color: var(--color-muted); }
+
+/* 2. 와이어프레임 전용 ---------------------------------------------------- */
+.wf-nav {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  background: #333; color: #fff; font-size: var(--text-sub);
+}
+.wf-nav__title { font-weight: 700; margin-right: var(--space-2); }
+.wf-nav a { color: #ddd; text-decoration: none; }
+.wf-nav a:hover { color: #fff; text-decoration: underline; }
+
+/* 화면 전환: 주소의 #id와 같은 화면만 보여요. 아무것도 고르지 않으면 맨 마지막(보드)이 보여요. */
+.screen { display: none; padding: var(--space-4); }
+.screen:target { display: block; }
+.screen--default { display: block; }
+.screen:target ~ .screen--default { display: none; }
+
+.screen__label {
+  margin-bottom: var(--space-3);
+  font-size: var(--text-small); color: var(--color-muted);
+  letter-spacing: 0.02em;
+}
+.wf-note {
+  max-width: var(--page-width);
+  margin-top: var(--space-4); padding: var(--space-2) var(--space-3);
+  font-size: var(--text-small); color: var(--color-muted);
+  background: var(--color-note); border: 1px dashed var(--color-border); border-radius: var(--radius);
+}
+.wf-note::before { content: "메모 · "; font-weight: 700; }
+.wf-note--inline { margin-top: var(--space-3); }
+
+/* 3. 버튼 ---------------------------------------------------------------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1);
+  min-height: var(--control-height); padding: 0 var(--space-4);
+  border: 1px solid transparent; border-radius: var(--radius);
+  font-size: var(--text-body); font-weight: 600; text-decoration: none;
+  white-space: nowrap; cursor: pointer; background: none;
+}
+.btn--primary { background: var(--color-primary); color: var(--color-on-primary); }
+.btn--primary:hover { filter: brightness(1.1); }
+.btn--primary:disabled { background: var(--color-fill-strong); cursor: not-allowed; }
+.btn--secondary { background: var(--color-surface); border-color: var(--color-border-strong); color: var(--color-text); }
+.btn--secondary:hover { background: var(--color-bg); }
+.btn--danger { background: var(--color-danger); color: var(--color-on-primary); }
+.btn--text { min-height: auto; padding: 0; font-weight: 600; color: var(--color-primary); }
+.btn--text:hover { text-decoration: underline; text-underline-offset: 3px; }
+.btn--text-danger { color: var(--color-danger); }
+.btn--icon { min-height: 28px; width: 28px; padding: 0; font-size: 20px; border-color: var(--color-border); }
+.btn--small { min-height: 28px; padding: 0 var(--space-2); font-size: var(--text-sub); }
+.btn--text.btn--small { padding: 0; }
+.btn--block { width: 100%; }
+
+/* 4. 입력 요소 ------------------------------------------------------------ */
+.form { display: flex; flex-direction: column; gap: var(--space-4); }
+.form__actions { display: flex; justify-content: flex-end; }
+.form__error { font-size: var(--text-sub); color: var(--color-text); font-weight: 600; }
+
+.field { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+.field__label { font-size: var(--text-sub); font-weight: 600; }
+.field__req,
+.field__opt { margin-left: var(--space-1); font-size: var(--text-small); font-weight: 400; color: var(--color-muted); }
+.field__count { align-self: flex-end; font-size: var(--text-small); color: var(--color-muted); }
+.field__hint { font-size: var(--text-small); color: var(--color-muted); }
+.field__warn { font-size: var(--text-small); color: var(--color-muted); }
+.field__warn::before { content: "! "; font-weight: 700; }
+.field__error { font-size: var(--text-small); font-weight: 600; }
+.field__error::before { content: "× "; }
+
+.input {
+  width: 100%; min-height: var(--control-height); padding: var(--space-2) var(--space-3);
+  background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius);
+}
+.input--area { min-height: 96px; resize: vertical; }
+.input--area-sm { min-height: 64px; resize: vertical; }
+.input--error { border-width: 2px; border-color: var(--color-text); }
+
+.segmented { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.segmented label {
+  display: inline-flex; align-items: center; gap: var(--space-1);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-border); border-radius: var(--radius); background: var(--color-surface);
+}
+.checkbox { display: flex; align-items: center; gap: var(--space-2); font-weight: 600; }
+
+/* 5. 작은 표시 요소 ------------------------------------------------------- */
+.badge {
+  display: inline-block; padding: 1px var(--space-2);
+  font-size: var(--text-small); font-weight: 600; white-space: nowrap;
+  background: var(--color-fill); border-radius: 999px;
+}
+.badge--late { color: var(--color-late); background: var(--color-late-soft); }
+.badge--soon { color: var(--color-soon); background: var(--color-soon-soft); }
+
+.count {
+  display: inline-block; min-width: 22px; padding: 0 var(--space-1);
+  font-size: var(--text-small); text-align: center;
+  background: var(--color-fill); border-radius: 999px;
+}
+
+.avatar {
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  width: 20px; height: 20px; margin-right: var(--space-1);
+  font-size: 11px; font-weight: 700;
+  background: var(--color-fill-strong); border-radius: 50%;
+  vertical-align: middle;
+}
+.avatar--empty { background: transparent; border: 1px dashed var(--color-muted); }
+
+.size { letter-spacing: 1px; }
+.size--default { color: var(--color-muted); letter-spacing: 0; }
+
+.chip {
+  min-height: 30px; padding: 0 var(--space-3);
+  font-size: var(--text-sub); background: var(--color-surface);
+  border: 1px solid var(--color-border); border-radius: 999px; cursor: pointer;
+  flex: none; white-space: nowrap;
+}
+.chip--active { background: var(--color-primary-soft); border-color: var(--color-primary); color: var(--color-primary); font-weight: 700; }
+
+.toast {
+  display: inline-block; padding: var(--space-2) var(--space-4);
+  background: var(--color-text); color: var(--color-on-primary); border-radius: var(--radius);
+}
+.alert {
+  margin-bottom: var(--space-3); padding: var(--space-3);
+  background: var(--color-fill); border-radius: var(--radius);
+}
+.alert__title { font-weight: 700; }
+.alert__text { font-size: var(--text-sub); color: var(--color-muted); }
+
+/* 6. 계정 화면 (A1~A4, B1) ------------------------------------------------ */
+.auth-layout {
+  display: flex; flex-direction: column; align-items: center; gap: var(--space-4);
+  padding: var(--space-8) var(--space-4);
+}
+.auth-layout__brand { font-size: var(--text-title); font-weight: 700; }
+.auth-layout__contact { font-size: var(--text-small); color: var(--color-muted); }
+.auth-card {
+  width: 100%; max-width: var(--auth-width); padding: var(--space-6);
+  display: flex; flex-direction: column; gap: var(--space-4);
+  background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg);
+}
+.auth-card--center { text-align: center; }
+.auth-card__eyebrow { font-size: var(--text-small); color: var(--color-muted); }
+.auth-card__title { font-size: 20px; font-weight: 700; }
+.auth-card__links { display: flex; justify-content: space-between; }
+.invite-band {
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--text-sub); color: var(--color-text);
+  background: var(--color-primary-soft); border-left: 3px solid var(--color-primary); border-radius: var(--radius);
+}
+.invite-band strong { color: var(--color-primary); }
+.stack { display: flex; flex-direction: column; gap: var(--space-2); }
+
+/* 7. 공통 헤더 ------------------------------------------------------------ */
+.app-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface); border-bottom: 1px solid var(--color-border);
+}
+.app-header__brand { font-weight: 700; }
+.account-menu {
+  display: inline-flex; align-items: center; gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  background: none; border: 1px solid var(--color-border); border-radius: 999px; cursor: pointer;
+}
+.account-menu .avatar { margin-right: 0; }
+
+/* 팀 공간 헤더 (D0) */
+.team-header {
+  padding: var(--space-3) var(--space-4) 0;
+  background: var(--color-surface); border-bottom: 1px solid var(--color-border);
+}
+.team-header__top { display: flex; align-items: center; gap: var(--space-4); }
+.team-header__name { flex: 1; min-width: 0; font-size: var(--text-title); font-weight: 700; }
+.team-header__actions { display: flex; align-items: center; gap: var(--space-2); }
+
+/* 팀 마감일 띠: 단계 클래스(--safe / --near / --over)가 --tone 색을 정해요 */
+.deadline {
+  --tone: var(--deadline-safe);
+  --tone-soft: var(--deadline-safe-soft);
+  display: flex; align-items: center; gap: var(--space-2) var(--space-3);
+  width: fit-content; max-width: 100%;
+  margin-top: var(--space-3); padding: var(--space-2) var(--space-4) var(--space-2) var(--space-3);
+  background: var(--tone-soft); border: 1px solid var(--tone); border-left-width: 4px; border-radius: var(--radius-lg);
+}
+.deadline--safe { --tone: var(--deadline-safe); --tone-soft: var(--deadline-safe-soft); }
+.deadline--near { --tone: var(--deadline-near); --tone-soft: var(--deadline-near-soft); }
+.deadline--over { --tone: var(--deadline-over); --tone-soft: var(--deadline-over-soft); }
+.deadline__label { font-size: var(--text-small); font-weight: 600; color: var(--tone); }
+.deadline__date { font-size: var(--text-card); font-weight: 700; color: var(--color-text); white-space: nowrap; }
+.deadline__dday {
+  padding: 2px var(--space-3);
+  font-size: var(--text-section); font-weight: 800; line-height: 1.4; white-space: nowrap;
+  color: #fff; background: var(--tone); border-radius: 999px;
+}
+
+/* 마감 눈금자: 팀을 만든 날 → 최종 마감일. 예시 데이터는 오늘이 89% 지점이에요 */
+.ruler {
+  position: relative; width: 320px; height: 8px; margin: 14px 0 0 var(--space-2);
+  background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 999px;
+}
+.ruler__past { position: absolute; inset: 0 auto 0 0; width: 89%; background: var(--tone); border-radius: 999px; opacity: 0.55; }
+.ruler__today {
+  position: absolute; top: 50%; left: 89%; width: 14px; height: 14px;
+  transform: translate(-50%, -50%);
+  background: var(--tone); border: 2px solid var(--color-surface); border-radius: 50%;
+}
+.ruler__today-label {
+  position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%);
+  font-size: 11px; font-weight: 700; color: var(--tone); white-space: nowrap;
+}
+
+.deadline__dday--small { padding: 1px var(--space-2); font-size: var(--text-sub); }
+.deadline-inline { display: flex; align-items: center; gap: var(--space-2); }
+
+.deadline-samples { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.deadline-samples .deadline { margin-top: 0; }
+.state-frame--wide { grid-column: 1 / -1; }
+
+.tabs { display: flex; gap: var(--space-6); margin-top: var(--space-3); }
+.tabs__item {
+  padding: var(--space-2) 0; text-decoration: none; color: var(--color-muted);
+  border-bottom: 2px solid transparent;
+}
+.tabs__item--active { color: var(--color-text); font-weight: 700; border-bottom-color: var(--color-primary); }
+
+/* 8. 페이지 틀 ------------------------------------------------------------ */
+.page { max-width: var(--page-width); margin: 0 auto; padding: var(--space-6) var(--space-4); }
+.page--wide { max-width: none; }
+.page__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-4); }
+.page__title { font-size: var(--text-title); font-weight: 700; }
+
+.box {
+  padding: var(--space-4);
+  background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg);
+}
+.box__title { margin-bottom: var(--space-3); font-size: var(--text-section); font-weight: 700; }
+.box__hint { margin-left: var(--space-2); font-size: var(--text-small); font-weight: 400; color: var(--color-muted); }
+.box__foot { margin-top: var(--space-3); font-size: var(--text-sub); color: var(--color-muted); }
+
+/* 9. C1 팀 목록 ----------------------------------------------------------- */
+.team-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--space-3); }
+.team-card {
+  display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2);
+  padding: var(--space-4); text-decoration: none;
+  background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg);
+}
+.team-card:hover { border-color: var(--color-border-strong); }
+.team-card__name { font-size: var(--text-section); font-weight: 700; }
+.team-card__meta { font-size: var(--text-sub); color: var(--color-muted); }
+.team-card__meta strong { color: var(--color-text); }
+.team-card--past { opacity: 0.6; }
+
+/* 10. D1 보드 ------------------------------------------------------------- */
+.board-page { padding: var(--space-4); }
+.filter__label { margin-bottom: var(--space-1); font-size: var(--text-sub); font-weight: 600; color: var(--color-muted); }
+.filter { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-bottom: var(--space-4); }
+
+.board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.column { padding: 0 var(--space-4); border-left: 1px solid var(--color-border); }
+.column:first-child { padding-left: 0; border-left: 0; }
+.column:last-child { padding-right: 0; }
+.column__head {
+  display: flex; align-items: center; gap: var(--space-2);
+  margin: 0 0 var(--space-3) var(--space-1); padding: var(--space-2) 0;
+  font-size: var(--text-section); font-weight: 700;
+}
+
+.quick-add { display: flex; flex-direction: column; gap: var(--space-1); margin-bottom: var(--space-3); }
+.quick-add__input { border-style: dashed; }
+.quick-add .btn--text { align-self: flex-end; font-size: var(--text-small); }
+
+.cards { display: flex; flex-direction: column; gap: var(--space-2); }
+.card {
+  position: relative; padding: var(--space-3);
+  background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius);
+}
+.card:hover { border-color: var(--color-border-strong); }
+.card__row { display: flex; align-items: flex-start; gap: var(--space-2); }
+.card__title { flex: 1; min-width: 0; font-size: var(--text-card); font-weight: 600; text-decoration: none; }
+.card__title:hover { text-decoration: underline; }
+.card__menu {
+  flex: none; width: 24px; height: 24px; padding: 0; line-height: 1;
+  background: none; border: 1px solid transparent; border-radius: var(--radius); cursor: pointer; color: var(--color-muted);
+}
+.card__menu:hover { border-color: var(--color-border); }
+.card__meta {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-1);
+  margin-top: var(--space-2); font-size: var(--text-sub); color: var(--color-muted);
+}
+.card--done .card__title,
+.card--done .card__meta { color: var(--color-done); }
+
+/* 카드 상태 메뉴 (예시로 열어 둔 모습) */
+.menu {
+  position: absolute; top: 36px; right: var(--space-2); z-index: 2;
+  min-width: 140px; padding: var(--space-1);
+  background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius);
+}
+.menu button {
+  display: block; width: 100%; padding: var(--space-2); text-align: left;
+  background: none; border: 0; border-radius: var(--radius); cursor: pointer;
+}
+.menu button:hover { background: var(--color-fill); }
+
+.board-page__more { margin-top: var(--space-4); text-align: right; }
+
+/* 11. D5 업무 상세 패널 --------------------------------------------------- */
+.overlay-stage { position: relative; min-height: 640px; overflow: hidden; border: 1px solid var(--color-border); }
+.overlay-stage__behind { padding: var(--space-4); opacity: 0.5; }
+.placeholder { height: 360px; background: var(--color-fill); border-radius: var(--radius); }
+.placeholder--header { height: 96px; margin-bottom: var(--space-4); }
+.placeholder-columns { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-4); }
+
+.panel {
+  position: absolute; top: 0; right: 0; bottom: 0;
+  display: flex; flex-direction: column;
+  width: var(--panel-width); max-width: 100%;
+  background: var(--color-surface); border-left: 1px solid var(--color-border);
+}
+.panel__head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--color-border);
+}
+.panel__body { flex: 1; overflow: auto; padding: var(--space-4); }
+.panel__meta { font-size: var(--text-sub); color: var(--color-muted); }
+.panel__foot {
+  display: flex; align-items: center; gap: var(--space-2);
+  padding: var(--space-3) var(--space-4); border-top: 1px solid var(--color-border);
+}
+.panel__foot .btn--text { margin-right: auto; }
+
+/* 12. D2 대시보드 --------------------------------------------------------- */
+.dashboard {
+  display: grid; grid-template-columns: 2fr 1fr; gap: var(--space-4);
+  align-items: start; padding: var(--space-4);
+}
+.dashboard__side { display: flex; flex-direction: column; gap: var(--space-4); }
+
+/* 묶음 제목 = 상태 띠 머리. 상태색은 선과 바탕에만, 글자는 잉크색 (ui-spec D2 ①) */
+.group-title {
+  --tone: var(--color-border-strong); --tone-soft: var(--color-fill);
+  display: flex; align-items: center; gap: var(--space-2);
+  min-height: var(--control-height);
+  margin: var(--space-6) 0 var(--space-2); padding: var(--space-2) var(--space-3);
+  font-size: var(--text-section); font-weight: 700; color: var(--color-text);
+  background: var(--tone-soft); border-left: 3px solid var(--tone); border-radius: var(--radius);
+}
+.group-title--late { --tone: var(--color-late); --tone-soft: var(--color-late-soft); }
+.group-title--soon { --tone: var(--color-soon); --tone-soft: var(--color-soon-soft); }
+.group-title .count { background: var(--color-surface); font-weight: 600; }
+.box__title + .group-title { margin-top: var(--space-3); }
+.dashboard__urgent .box__title { margin-bottom: var(--space-2); }
+
+/* 한 줄 = 제목 | 담당자 | 마감일 | 배지. 모든 줄에서 같은 세로선에 맞춰요 */
+.list-item {
+  display: grid; grid-template-columns: minmax(0, 1fr) 140px 96px 72px;
+  grid-template-areas: "title assignee due badge";
+  align-items: center; column-gap: var(--space-4);
+  padding: var(--space-3) var(--space-1); text-decoration: none; border-bottom: 1px solid var(--color-border);
+}
+.list-item:hover { background: var(--color-bg); }
+.list-item:hover .list-item__title { text-decoration: underline; }
+.list-item__title { grid-area: title; min-width: 0; font-size: var(--text-card); font-weight: 600; }
+.list-item__assignee { grid-area: assignee; display: inline-flex; align-items: center; font-size: var(--text-sub); color: var(--color-muted); }
+.list-item__due { grid-area: due; font-size: var(--text-sub); color: var(--color-muted); }
+.list-item__badge { grid-area: badge; justify-self: end; }
+
+.stat-big { display: flex; align-items: baseline; gap: var(--space-2); font-size: var(--text-number); font-weight: 700; }
+.stat-big__label { font-size: var(--text-sub); font-weight: 400; color: var(--color-muted); }
+.bar { height: 8px; margin: var(--space-2) 0 var(--space-4); background: var(--color-fill); border-radius: 999px; overflow: hidden; }
+.bar__fill { display: block; width: 33%; height: 100%; background: var(--color-primary); } /* 예시 데이터: 완료율 33% */
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); }
+.stats__item dt { font-size: var(--text-small); color: var(--color-muted); }
+.stats__item dd { font-size: 20px; font-weight: 700; }
+
+.member-stats li {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: var(--space-2) 0; font-size: var(--text-sub); border-bottom: 1px solid var(--color-border);
+}
+.member-stats li:last-child { border-bottom: 0; }
+.member-stats a { display: inline-flex; align-items: center; text-decoration: none; font-weight: 600; }
+.member-stats a:hover { text-decoration: underline; }
+.member-stats__none { color: var(--color-muted); }
+
+/* 13. D3 취소된 업무 표 --------------------------------------------------- */
+.table {
+  width: 100%; border-collapse: collapse;
+  background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg);
+  font-size: var(--text-sub);
+}
+.table th,
+.table td { padding: var(--space-3); text-align: left; border-bottom: 1px solid var(--color-border); vertical-align: middle; }
+.table th { font-weight: 600; color: var(--color-muted); background: var(--color-bg); }
+.table__wide { width: 22%; }
+.table td a { font-weight: 600; }
+.table__actions { white-space: nowrap; text-align: right; }
+.table__actions .btn + .btn { margin-left: var(--space-3); }
+
+/* 14. D4 팀 설정 ---------------------------------------------------------- */
+.settings { display: flex; flex-direction: column; gap: var(--space-4); }
+.copy-row { display: flex; gap: var(--space-2); margin-bottom: var(--space-3); }
+.member-list li {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: var(--space-2) 0; border-bottom: 1px solid var(--color-border);
+}
+.member-list li:last-child { border-bottom: 0; }
+.member-list li > span:first-child { display: inline-flex; align-items: center; font-weight: 600; }
+
+/* 15. 공통 창 ------------------------------------------------------------- */
+.dialog-gallery {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: var(--space-6);
+  padding: var(--space-6); background: rgba(31, 35, 40, 0.22); border-radius: var(--radius-lg);
+}
+.dialog {
+  display: flex; flex-direction: column; gap: var(--space-3);
+  padding: var(--space-6); background: var(--color-surface); border-radius: var(--radius-lg);
+}
+.dialog__title { font-size: var(--text-section); font-weight: 700; }
+.dialog__text { color: var(--color-muted); }
+.dialog__foot { display: flex; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-2); }
+
+/* 16. 빈 상태와 예외 ------------------------------------------------------ */
+.state-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--space-4); }
+.state-frame {
+  padding: var(--space-4);
+  background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg);
+}
+.state-frame__label { margin-bottom: var(--space-3); font-size: var(--text-small); color: var(--color-muted); }
+.empty {
+  display: flex; flex-direction: column; align-items: center; gap: var(--space-2);
+  padding: var(--space-6) var(--space-4); text-align: center;
+  border: 1px dashed var(--color-border); border-radius: var(--radius);
+}
+.empty--small { padding: var(--space-4); }
+.empty__title { font-weight: 700; }
+.empty__text { font-size: var(--text-sub); color: var(--color-muted); }
+
+/* 17. 모바일 (좁은 화면) -------------------------------------------------- */
+@media (max-width: 720px) {
+  .team-header__top { flex-wrap: wrap; }
+  .team-header__name { flex-basis: 100%; order: 2; font-size: 20px; }
+  .team-header__actions { margin-left: auto; }
+  .team-header__actions .btn { padding: 0 var(--space-3); }
+  .btn__long { display: none; }          /* '초대 링크 복사' → '초대 링크' */
+  .ruler { display: none; }                /* 모바일은 D-day 글자만 */
+  .tabs { gap: var(--space-4); overflow-x: auto; }
+
+  .filter { flex-wrap: nowrap; overflow-x: auto; }
+  .board { grid-template-columns: 1fr; gap: var(--space-6); }   /* 실제 서비스는 칸 이름 탭으로 한 칸씩 */
+  .column,
+  .column:first-child,
+  .column:last-child { padding: 0; border-left: 0; }
+
+  .dashboard { grid-template-columns: 1fr; }
+  .deadline { flex-wrap: wrap; }
+
+  /* 급한 업무: 2줄 카드형. 1줄 = 제목 + 배지, 2줄 = 담당자 + 마감일 */
+  .list-item {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "title badge"
+      "assignee due";
+    row-gap: var(--space-1);
+    padding: var(--space-3) 0;
+  }
+  .list-item__due { justify-self: end; }
+  .field-row { grid-template-columns: 1fr; }
+
+  .overlay-stage__behind { display: none; }
+  .panel { position: static; width: 100%; border-left: 0; }    /* 업무 상세는 전체 화면 */
+
+  /* D3 취소된 업무: 항목마다 2열 카드 (ui-spec D3 모바일 카드 배치)
+     왼쪽 = 무엇이·왜(상태, 제목, 사유) / 오른쪽 = 누가·언제(취소한 사람, 날짜, 담당자) */
+  .page--wide { padding: var(--space-4) var(--space-3); }
+  .table, .table tbody { display: block; background: none; border: 0; }
+  .table thead { display: none; }
+  .table tr {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "status by"
+      "title  date"
+      "reason assignee"
+      "actions actions";
+    align-items: center; gap: var(--space-2) var(--space-4);
+    margin-bottom: var(--space-3); padding: var(--space-4);
+    background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg);
+  }
+  .table td { display: block; padding: 0; border: 0; font-size: var(--text-sub); color: var(--color-muted); }
+  .table__status { grid-area: status; justify-self: start; }
+  .table td.table__title { grid-area: title; font-size: var(--text-section); }
+  .table__title a { color: var(--color-text); font-weight: 700; }
+  .table td.table__reason { grid-area: reason; font-size: var(--text-body); }
+  .table__by { grid-area: by; justify-self: end; color: var(--color-text); }
+  .table__date { grid-area: date; justify-self: end; }
+  .table td.table__assignee { grid-area: assignee; justify-self: end; font-size: var(--text-small); }
+  .table__by::before,
+  .table__assignee::before { content: attr(data-short); margin-right: var(--space-1); color: var(--color-muted); }
+  .table td.table__actions {
+    grid-area: actions; display: flex; justify-content: flex-end; align-items: center;
+    gap: var(--space-4);
+    margin-top: var(--space-2); padding-top: var(--space-3); border-top: 1px solid var(--color-border);
+  }
+  .table td.table__actions:empty { display: none; }   /* 보이는 버튼이 없으면 줄째 숨김 */
+  .table__actions .btn + .btn { margin-left: 0; }
+  .table__actions .btn--secondary { min-height: var(--control-height); padding: 0 var(--space-4); }
+}
